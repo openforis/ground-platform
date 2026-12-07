@@ -20,8 +20,8 @@ import { List, Map } from 'immutable';
 
 import {
   DialogType,
-  JobDialogComponent,
-} from 'app/components/edit-survey/job-dialog/job-dialog.component';
+  DialogComponent,
+} from 'app/components/shared/dialog/dialog.component';
 import {
   Survey,
   SurveyGeneralAccess,
@@ -30,6 +30,7 @@ import {
 import { AuthService } from 'app/services/auth/auth.service';
 import { NavigationService } from 'app/services/navigation/navigation.service';
 import { SurveyService } from 'app/services/survey/survey.service';
+import { matchesSearch } from 'app/utils/search';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
@@ -61,8 +62,16 @@ export class SurveyListComponent {
 
   currentFilter = signal<SurveyListFilter>(SurveyListFilter.ALL);
 
+  /** The text typed in the search field, matched against title and description. */
+  searchQuery = signal('');
+
+  isSearching = computed(() => this.searchQuery().trim() !== '');
+
   surveys = computed(() => {
-    const surveys = this.allSurveys();
+    const query = this.searchQuery();
+    const surveys = this.allSurveys().filter(s =>
+      matchesSearch(query, s.title, s.description)
+    );
     const filter = this.currentFilter();
 
     if (filter === SurveyListFilter.ALL) return surveys;
@@ -109,6 +118,14 @@ export class SurveyListComponent {
     this.currentFilter.set(newFilter);
   }
 
+  handleSearch(query: string): void {
+    this.searchQuery.set(query);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+  }
+
   handleSurveySelection(clickedSurvey: Survey): void {
     if (clickedSurvey.state === SurveyState.READY) {
       this.navigationService.selectSurvey(clickedSurvey.id);
@@ -121,7 +138,7 @@ export class SurveyListComponent {
     const isPasslisted = await this.authService.isPasslisted();
 
     if (!isPasslisted) {
-      const dialogRef = this.dialog.open(JobDialogComponent, {
+      const dialogRef = this.dialog.open(DialogComponent, {
         data: { dialogType: DialogType.SurveyCreationDenied },
         panelClass: 'small-width-dialog',
       });

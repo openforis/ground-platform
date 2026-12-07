@@ -15,7 +15,12 @@
 -->
 
 <div class="page">
-  <ground-header [survey]="survey"></ground-header>
+  <ground-header [survey]="survey">
+    <div left *ngIf="createSurveyPhase !== CreateSurveyPhase.LOADING">
+      <div class="header-divider"></div>
+      <div class="survey-title">{{ headerSurveyTitle }}</div>
+    </div>
+  </ground-header>
   <!-- TODO(#1170): Extract the spinner into a component -->
   <div
     id="loading-spinner"
@@ -68,6 +73,7 @@
               [title]="survey.title"
               [description]="survey.description"
               (onValidationChange)="onValidationChange($event)"
+              (onTitleChange)="onSurveyTitleChange($event)"
             ></survey-details>
             <app-job-details
               *ngSwitchCase="CreateSurveyPhase.JOB_DETAILS"
@@ -114,11 +120,6 @@
       </div>
 
       <div class="right-button-section">
-        <ground-copy-survey-controls
-          *ngIf="createSurveyPhase === CreateSurveyPhase.SHARE_SURVEY"
-          [surveyId]="surveyId"
-        ></ground-copy-survey-controls>
-
         <button
           id="continue-button"
           class="continue-button"

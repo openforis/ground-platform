@@ -22,7 +22,7 @@
       <mat-select
         [(value)]="taskGroup"
         [hideSingleSelectionIndicator]="true"
-        (selectionChange)="onTaskGroupSelect($event.value)"
+        (selectionChange)="onTaskGroupChange($event)"
       >
         <mat-select-trigger class="task-label">
           <mat-icon>{{ Tasks[taskGroup].icon }}</mat-icon>
@@ -114,7 +114,7 @@
       <mat-select
         class="task-type-select"
         [value]="taskTypeOption"
-        (selectionChange)="onTaskTypeSelect($event.value)"
+        (selectionChange)="onTaskTypeChange($event)"
         (openedChange)="onTaskFocus()"
       >
         <mat-select-trigger>

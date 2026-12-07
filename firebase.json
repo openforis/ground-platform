@@ -6,7 +6,7 @@
   "hosting": {
     "public": "web/dist/web",
     "i18n": {
-      "root": "web/dist/web"
+      "root": "/"
     },
     "redirects": [
       {
@@ -31,6 +31,10 @@
       {
         "source": "/exportGeojson",
         "function": "exportGeojson"
+      },
+      {
+        "source": "/exportMedia",
+        "function": "exportMedia"
       },
       {
         "source": "/sessionLogin",

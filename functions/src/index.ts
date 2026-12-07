@@ -18,6 +18,8 @@ import 'module-alias/register';
 import { onSchedule } from 'firebase-functions/scheduler';
 import {
   onDocumentCreated,
+  onDocumentDeleted,
+  onDocumentUpdated,
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
 import { onHttpsRequest, onHttpsRequestAsync } from './handlers';
@@ -26,12 +28,16 @@ import { sessionLoginHandler } from './session-login';
 import { importGeoJsonCallback } from './import-geojson';
 import { exportCsvHandler } from './export-csv';
 import { exportGeojsonHandler } from './export-geojson';
+import { exportMediaHandler } from './export-media';
 import { cleanTempHandler } from './clean-temp';
+import { cleanOrphanMediaHandler } from './clean-orphan-media';
 import { onCall } from 'firebase-functions/v2/https';
 import { onCreateLoiHandler } from './on-create-loi';
 import { onCreatePasslistEntryHandler } from './on-create-passlist-entry';
+import { onDeleteSubmissionHandler } from './on-delete-submission';
+import { onDeleteLoiHandler } from './on-delete-loi';
+import { onUpdateLoiHandler } from './on-update-loi';
 import { onWriteJobHandler } from './on-write-job';
-import { onWriteLoiHandler } from './on-write-loi';
 import { onWriteSubmissionHandler } from './on-write-submission';
 import { onWriteSurveyHandler } from './on-write-survey';
 import {
@@ -42,6 +48,7 @@ import {
   survey,
 } from './common/datastore';
 import { initializeFirebaseApp } from './common/context';
+import { smtpPassword } from './common/secrets';
 
 // Ensure Firebase is initialized.
 initializeFirebaseApp();
@@ -66,7 +73,7 @@ export const profile = {
 };
 
 export const onCreatePasslistEntry = onDocumentCreated(
-  passlistEntryPathTemplate,
+  { document: passlistEntryPathTemplate, secrets: [smtpPassword] },
   onCreatePasslistEntryHandler
 );
 
@@ -88,6 +95,8 @@ export const exportGeojson = onHttpsRequest(exportGeojsonHandler, {
   cpu: 2,
 });
 
+export const exportMedia = onHttpsRequest(exportMediaHandler);
+
 export const onCreateLoi = onDocumentCreated(
   loiPathTemplate,
   onCreateLoiHandler
@@ -95,11 +104,24 @@ export const onCreateLoi = onDocumentCreated(
 
 export const onWriteJob = onDocumentWritten(jobPathTemplate, onWriteJobHandler);
 
-export const onWriteLoi = onDocumentWritten(loiPathTemplate, onWriteLoiHandler);
+export const onUpdateLoi = onDocumentUpdated(
+  loiPathTemplate,
+  onUpdateLoiHandler
+);
+
+export const onDeleteLoi = onDocumentDeleted(
+  loiPathTemplate,
+  onDeleteLoiHandler
+);
 
 export const onWriteSubmission = onDocumentWritten(
   submissionPathTemplate,
   onWriteSubmissionHandler
+);
+
+export const onDeleteSubmission = onDocumentDeleted(
+  submissionPathTemplate,
+  onDeleteSubmissionHandler
 );
 
 export const onWriteSurvey = onDocumentWritten(
@@ -110,3 +132,8 @@ export const onWriteSurvey = onDocumentWritten(
 export const sessionLogin = onHttpsRequest(sessionLoginHandler);
 
 export const cleanTemp = onSchedule('every 1 hours', cleanTempHandler);
+
+export const cleanOrphanMedia = onSchedule(
+  'every 24 hours',
+  cleanOrphanMediaHandler
+);

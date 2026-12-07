@@ -41,6 +41,7 @@
       [formGroup]="formGroup"
       [formGroupIndex]="i"
       [isCreationMode]="isCreationMode()"
+      [warnOnTypeChange]="warnOnTypeChange()"
       [expanded]="expandedIndex() === i"
       (expand)="expandedIndex.set(i)"
       (delete)="onTaskDelete(i)"

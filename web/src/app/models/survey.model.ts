@@ -23,12 +23,19 @@ import { Copiable } from './copiable';
 import { Job } from './job.model';
 import { Role } from './role.model';
 
+export const SURVEY_TITLE_MAX_LENGTH = 255;
+export const SURVEY_DESCRIPTION_MAX_LENGTH = 255;
+
 /** Enum for type of data sharing terms. */
 export enum DataSharingType {
   PRIVATE = 1,
   PUBLIC = 2,
   CUSTOM = 3,
 }
+
+const CC0_LINK_START =
+  '<a href="https://creativecommons.org/public-domain/cc0/" target="_blank">';
+const LINK_END = '</a>';
 
 export const DATA_SHARING_TYPE_DESCRIPTION = new Map<DataSharingType, string>([
   [
@@ -37,7 +44,7 @@ export const DATA_SHARING_TYPE_DESCRIPTION = new Map<DataSharingType, string>([
   ],
   [
     DataSharingType.PUBLIC,
-    $localize`:@@app.cards.dataSharingTerms.public.description:Data collectors waive all rights to data collected as part of this survey under <a href="https://creativecommons.org/public-domain/cc0/" target="_blank">the CC0 license</a>. Survey organizers may share data freely.`,
+    $localize`:@@app.cards.dataSharingTerms.public.description:Data collectors waive all rights to data collected as part of this survey under ${CC0_LINK_START}:START_LINK:the CC0 license${LINK_END}:CLOSE_LINK:. Survey organizers may share data freely.`,
   ],
   [
     DataSharingType.CUSTOM,

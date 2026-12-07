@@ -25,8 +25,8 @@ import { of } from 'rxjs';
 
 import {
   DialogType,
-  JobDialogComponent,
-} from 'app/components/edit-survey/job-dialog/job-dialog.component';
+  DialogComponent,
+} from 'app/components/shared/dialog/dialog.component';
 import { ImportDialogComponent } from 'app/components/shared/import-dialog/import-dialog.component';
 import { DataCollectionStrategy, Job } from 'app/models/job.model';
 import { Coordinate } from 'app/models/geometry/coordinate';
@@ -104,6 +104,31 @@ describe('LoiEditorComponent', () => {
     fixture.componentInstance.job = job1;
     fixture.componentInstance.canImport = true;
     fixture.detectChanges();
+  });
+
+  describe('while LOIs are loading', () => {
+    beforeEach(() => {
+      fixture.componentInstance.lois =
+        undefined as unknown as List<LocationOfInterest>;
+      fixture.detectChanges();
+    });
+
+    it('shows a spinner instead of the import and delete buttons', () => {
+      const el: HTMLElement = fixture.debugElement.nativeElement;
+
+      expect(el.querySelector('.lois-loading-spinner')).not.toBe(null);
+      expect(el.querySelector('.import-lois-button')).toBe(null);
+      expect(el.querySelector('.clear-all-lois')).toBe(null);
+    });
+
+    it('replaces the spinner with the import button once loaded', () => {
+      fixture.componentInstance.lois = List([]);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.debugElement.nativeElement;
+
+      expect(el.querySelector('.lois-loading-spinner')).toBe(null);
+      expect(el.querySelector('.import-lois-button')).not.toBe(null);
+    });
   });
 
   describe('when the import button is clicked', () => {
@@ -202,7 +227,7 @@ describe('LoiEditorComponent', () => {
           .click();
 
         expect(matDialogSpy.open).toHaveBeenCalledWith(
-          JobDialogComponent,
+          DialogComponent,
           jasmine.objectContaining({
             data: jasmine.objectContaining({
               dialogType: DialogType.DeleteLois,
@@ -262,7 +287,7 @@ describe('LoiEditorComponent', () => {
         } as MatSlideToggleChange);
 
         expect(matDialogSpy.open).toHaveBeenCalledWith(
-          JobDialogComponent,
+          DialogComponent,
           jasmine.objectContaining({
             data: jasmine.objectContaining({
               dialogType: DialogType.DisableFreeForm,

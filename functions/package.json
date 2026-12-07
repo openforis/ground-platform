@@ -66,7 +66,9 @@
             "command": "firebase deploy --project YOUR-PROD-PROJECT --only functions"
           }
         },
-        "dependsOn": ["build"]
+        "dependsOn": [
+          "build"
+        ]
       },
       "watch": {
         "executor": "nx:run-commands",
@@ -88,8 +90,6 @@
     "cors": "catalog:",
     "firebase-admin": "catalog:",
     "firebase-functions": "catalog:",
-    "google-auth-library": "catalog:",
-    "googleapis": "catalog:",
     "http-status-codes": "catalog:",
     "immutable": "catalog:",
     "jsonstream-ts": "catalog:",
@@ -98,7 +98,8 @@
     "sanitize-html": "catalog:"
   },
   "engines": {
-    "node": "22"
+    "node": "22",
+    "pnpm": "10.30.3"
   },
   "private": true,
   "devDependencies": {
@@ -112,7 +113,6 @@
     "@types/nodemailer": "catalog:dev",
     "@types/sanitize-html": "catalog:dev",
     "@types/terraformer__wkt": "catalog:dev",
-    "firebase-functions-test": "catalog:dev",
     "form-data-encoder": "catalog:dev",
     "formdata-node": "catalog:dev"
   },
